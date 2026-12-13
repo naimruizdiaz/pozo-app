@@ -51,6 +51,7 @@ export default function MapView({
     m.addControl(geo, 'top-right')
     m.on('load', () => geo.trigger())
     map.current = m
+    if (import.meta.env.DEV) (window as unknown as { __map: maplibregl.Map }).__map = m
     return () => m.remove()
   }, [])
 

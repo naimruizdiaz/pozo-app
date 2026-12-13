@@ -30,7 +30,7 @@ body { margin: 0; min-height: 100dvh; }
 .brand::after { content: '.'; color: var(--accent); }
 .link { background: none; border: 0; color: var(--muted); font: inherit; padding: 8px; cursor: pointer; }
 
-.map { position: absolute; inset: 0; }
+.app .map { position: absolute; inset: 0; }
 .map--empty { display: grid; place-items: center; color: var(--muted); }
 
 .pin {
@@ -58,3 +58,4 @@ body { margin: 0; min-height: 100dvh; }
 
 [data-amplify-authenticator] { min-height: 100dvh; }
 .pin span { display: block; transform: rotate(45deg); }
+.maplibregl-ctrl-top-right { top: 56px; }

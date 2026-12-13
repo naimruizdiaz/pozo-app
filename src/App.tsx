@@ -14,6 +14,7 @@ function Home({ signOut }: { signOut?: () => void }) {
   useEffect(() => {
     const sub = client.models.Report.observeQuery().subscribe({
       next: ({ items }) => setReports([...items]),
+      error: (e) => console.warn('No se pudieron leer los reportes', e),
     })
     return () => sub.unsubscribe()
   }, [])

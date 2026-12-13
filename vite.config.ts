@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // MapLibre 6 carga su worker con una URL relativa: si Vite lo pre-empaqueta, se rompe
+  optimizeDeps: { exclude: ['maplibre-gl'] },
 })
