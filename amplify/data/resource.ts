@@ -1,5 +1,6 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { analizarFoto } from '../functions/analizar-foto/resource';
+import { apoyarReporte } from '../functions/apoyar-reporte/resource';
 
 const schema = a.schema({
   Report: a
@@ -26,6 +27,19 @@ const schema = a.schema({
     labels: a.string().array().required(),
     faces: a.integer().required(),
     source: a.string().required(),
+  }),
+
+  supportReport: a
+    .mutation()
+    .arguments({ id: a.id().required() })
+    .returns(a.ref('SupportResult'))
+    .authorization((allow) => [allow.guest(), allow.authenticated()])
+    .handler(a.handler.function(apoyarReporte)),
+
+  SupportResult: a.customType({
+    id: a.id().required(),
+    supports: a.integer().required(),
+    updatedAt: a.string().required(),
   }),
 
   // La foto ya está en S3: Rekognition + Bedrock proponen categoría, urgencia y descripción

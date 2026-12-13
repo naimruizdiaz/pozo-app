@@ -10,6 +10,7 @@ import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
 import { analizarFoto } from './functions/analizar-foto/resource';
+import { apoyarReporte } from './functions/apoyar-reporte/resource';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 
 const backend = defineBackend({
@@ -17,6 +18,7 @@ const backend = defineBackend({
   data,
   storage,
   analizarFoto,
+  apoyarReporte,
 });
 
 // Lambda de análisis: lee la foto del bucket, usa Rekognition y (si hay cuota) Bedrock
@@ -24,6 +26,11 @@ const analizar = backend.analizarFoto.resources.lambda;
 const fotos = backend.storage.resources.bucket;
 backend.analizarFoto.addEnvironment('FOTOS_BUCKET', fotos.bucketName);
 fotos.grantRead(analizar);
+
+// El apoyo solo puede actualizar la tabla de reportes
+const reportTable = backend.data.resources.tables['Report'];
+reportTable.grantReadWriteData(backend.apoyarReporte.resources.lambda);
+backend.apoyarReporte.addEnvironment('REPORT_TABLE', reportTable.tableName);
 analizar.addToRolePolicy(
   new PolicyStatement({ actions: ['rekognition:DetectLabels', 'rekognition:DetectFaces'], resources: ['*'] }),
 );

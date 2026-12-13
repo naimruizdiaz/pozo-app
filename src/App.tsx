@@ -3,6 +3,7 @@ import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../amplify/data/resource'
 import MapView from './components/MapView'
 import ReportFlow from './components/ReportFlow'
+import ReportSheet from './components/ReportSheet'
 
 const client = generateClient<Schema>()
 type Report = Schema['Report']['type']
@@ -29,17 +30,20 @@ export default function App() {
 
       <MapView reports={reports} onSelect={setSelected} />
 
-      {selected && (
-        <div className="sheet" role="dialog" aria-label="Reporte">
-          <p className="sheet__title">{selected.category ?? 'Reporte'}</p>
-          <p>{selected.description}</p>
-          <button className="link" onClick={() => setSelected(null)}>Cerrar</button>
-        </div>
+      {selected && !reporting && (
+        <ReportSheet
+          report={selected}
+          onClose={() => setSelected(null)}
+          onUpdate={(r) => {
+            setSelected(r)
+            setReports((all) => all.map((x) => (x.id === r.id ? r : x)))
+          }}
+        />
       )}
 
       {reporting ? (
         <ReportFlow onDone={() => setReporting(false)} />
-      ) : (
+      ) : selected ? null : (
         <button className="cta" onClick={() => { setSelected(null); setReporting(true) }}>
           Reportar un problema
         </button>
