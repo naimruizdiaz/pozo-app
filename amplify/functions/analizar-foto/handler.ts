@@ -7,7 +7,7 @@ const rekognition = new RekognitionClient({});
 const bedrock = new BedrockRuntimeClient({});
 const s3 = new S3Client({});
 
-type Category = 'bache' | 'basura' | 'luminaria' | 'agua' | 'arbol' | 'otro';
+type Category = 'bache' | 'basura' | 'luminaria' | 'agua' | 'inundada' | 'arbol' | 'otro';
 type Urgency = 'baja' | 'media' | 'alta';
 
 type Analysis = {
@@ -25,7 +25,8 @@ const RULES: { category: Category; words: string[] }[] = [
   { category: 'bache', words: ['pothole', 'hole', 'asphalt', 'road', 'tarmac', 'crack', 'puddle', 'gravel', 'dirt road'] },
   { category: 'basura', words: ['trash', 'garbage', 'litter', 'waste', 'rubbish', 'plastic bag', 'bottle', 'dump'] },
   { category: 'luminaria', words: ['street light', 'lamp post', 'light pole', 'lamp', 'utility pole'] },
-  { category: 'agua', words: ['water', 'flood', 'leak', 'puddle', 'pipe', 'hydrant', 'sewer'] },
+  { category: 'inundada', words: ['flood', 'flooding', 'water', 'puddle', 'rain', 'standing water', 'drainage', 'ditch'] },
+  { category: 'agua', words: ['leak', 'pipe', 'hydrant', 'fountain', 'spray', 'sewer', 'plumbing'] },
   { category: 'arbol', words: ['tree', 'branch', 'tree trunk', 'log', 'plant'] },
 ];
 
@@ -33,13 +34,14 @@ const DESCRIPTIONS: Record<Category, string> = {
   bache: 'Bache en la calzada. Puede dañar vehículos y causar caídas.',
   basura: 'Basura acumulada en la vía pública.',
   luminaria: 'Problema con el alumbrado público.',
-  agua: 'Posible pérdida o acumulación de agua en la vía pública.',
+  agua: 'Pérdida de agua: un caño roto o una fuga en la vía pública.',
+  inundada: 'Calle inundada o con agua estancada después de la lluvia.',
   arbol: 'Árbol o ramas caídas que obstruyen el paso.',
   otro: 'Problema en la vía pública.',
 };
 
 const URGENCY_BY_CATEGORY: Record<Category, Urgency> = {
-  bache: 'media', basura: 'baja', luminaria: 'media', agua: 'alta', arbol: 'alta', otro: 'baja',
+  bache: 'media', basura: 'baja', luminaria: 'media', agua: 'alta', inundada: 'media', arbol: 'alta', otro: 'baja',
 };
 
 function byRules(labels: string[]): Pick<Analysis, 'category' | 'urgency' | 'description'> {
@@ -60,7 +62,8 @@ async function byBedrock(image: Uint8Array, labels: string[]) {
   const prompt = `Sos el asistente de "Pozo", una app donde vecinos reportan problemas de la vía pública.
 Mirá la foto. Rekognition detectó: ${labels.join(', ') || 'nada claro'}.
 Respondé SOLO un JSON con este formato, sin texto extra:
-{"category":"bache|basura|luminaria|agua|arbol|otro","urgency":"baja|media|alta","description":"una oración en español rioplatense, concreta, de hasta 20 palabras"}
+{"category":"bache|basura|luminaria|agua|inundada|arbol|otro","urgency":"baja|media|alta","description":"una oración en español rioplatense, concreta, de hasta 20 palabras"}
+"agua" es un caño roto o una fuga; "inundada" es agua de lluvia estancada en la calle.
 Urgencia alta si hay riesgo para personas o vehículos.`;
 
   const res = await bedrock.send(
@@ -72,7 +75,7 @@ Urgencia alta si hay riesgo para personas o vehículos.`;
   );
   const text = res.output?.message?.content?.find((c) => 'text' in c)?.text ?? '';
   const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-  const categories: Category[] = ['bache', 'basura', 'luminaria', 'agua', 'arbol', 'otro'];
+  const categories: Category[] = ['bache', 'basura', 'luminaria', 'agua', 'inundada', 'arbol', 'otro'];
   const urgencies: Urgency[] = ['baja', 'media', 'alta'];
   if (!categories.includes(json.category) || !urgencies.includes(json.urgency)) throw new Error('Respuesta inválida');
   return { category: json.category as Category, urgency: json.urgency as Urgency, description: String(json.description) };

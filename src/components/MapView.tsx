@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import outputs from '../../amplify_outputs.json'
 import type { Schema } from '../../amplify/data/resource'
 import { daysOpen, tier, TIER_COLOR } from '../lib/semaforo'
+import { CATEGORY_LABEL, categoryIcon } from '../lib/categories'
 
 type Report = Schema['Report']['type']
 
@@ -66,13 +67,17 @@ export default function MapView({
       el.className = 'pin'
       const c = TIER_COLOR[tier(r)]
       el.style.setProperty('--pin', c.bg)
-      el.style.color = c.fg
+      const name = CATEGORY_LABEL[r.category ?? 'otro'] ?? 'Reporte'
       el.setAttribute('aria-label', r.status === 'resuelto'
-        ? `${r.category ?? 'Reporte'}, resuelto`
-        : `${r.category ?? 'Reporte'}, ${daysOpen(r.createdAt)} días sin arreglar`)
-      const label = document.createElement('span')
-      label.textContent = r.status === 'resuelto' ? '✓' : String(daysOpen(r.createdAt))
-      el.appendChild(label)
+        ? `${name}, resuelto`
+        : `${name}, ${daysOpen(r.createdAt)} días sin arreglar`)
+      const icon = document.createElement('img')
+      icon.src = categoryIcon(r.category)
+      icon.alt = ''
+      const badge = document.createElement('span')
+      badge.className = 'pin__days'
+      badge.textContent = r.status === 'resuelto' ? '✓' : String(daysOpen(r.createdAt))
+      el.append(icon, badge)
       el.addEventListener('click', () => onSelect(r))
       return new maplibregl.Marker({ element: el }).setLngLat([r.lng, r.lat]).addTo(m)
     })

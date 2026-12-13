@@ -3,14 +3,11 @@ import { getUrl } from 'aws-amplify/storage'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
 import { daysOpen, tier, TIER_COLOR } from '../lib/semaforo'
+import { CATEGORY_LABEL as CATEGORY, categoryIcon } from '../lib/categories'
 
 type Report = Schema['Report']['type']
 const client = generateClient<Schema>()
 
-const CATEGORY: Record<string, string> = {
-  bache: 'Bache', basura: 'Basura', luminaria: 'Luz rota',
-  agua: 'Pérdida de agua', arbol: 'Árbol caído', otro: 'Otro problema',
-}
 const URGENCY: Record<string, string> = { baja: 'Urgencia baja', media: 'Urgencia media', alta: 'Urgencia alta' }
 const STATUS: Record<string, string> = { abierto: 'Abierto', en_proceso: 'En proceso', resuelto: 'Resuelto' }
 
@@ -106,7 +103,10 @@ export default function ReportSheet({
           <>Lleva <strong>{days} {days === 1 ? 'día' : 'días'}</strong> sin arreglar</>
         )}
       </p>
-      <h2 className="report__title">{name}</h2>
+      <h2 className="report__title">
+        <img src={categoryIcon(report.category)} alt="" width="36" height="36" />
+        {name}
+      </h2>
       {report.address && <p className="report__address">{report.address}</p>}
       <p className="report__meta">
         Reportado el {reportedOn(report.createdAt)}

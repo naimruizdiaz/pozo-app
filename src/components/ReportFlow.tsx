@@ -4,20 +4,17 @@ import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
 import { compressPhoto, getPosition } from '../lib/photo'
 import { reverseGeocode } from '../lib/address'
+import { CATEGORY_LABEL, CATEGORY_ORDER, categoryIcon } from '../lib/categories'
 
 const client = generateClient<Schema>()
 
 type Category = NonNullable<Schema['Report']['type']['category']>
 type Urgency = NonNullable<Schema['Report']['type']['urgency']>
 
-const CATEGORIES: { value: Category; label: string }[] = [
-  { value: 'bache', label: 'Bache' },
-  { value: 'basura', label: 'Basura' },
-  { value: 'luminaria', label: 'Luz rota' },
-  { value: 'agua', label: 'Pérdida de agua' },
-  { value: 'arbol', label: 'Árbol caído' },
-  { value: 'otro', label: 'Otro' },
-]
+const CATEGORIES = CATEGORY_ORDER.map((value) => ({
+  value: value as Category,
+  label: value === 'otro' ? 'Otro' : CATEGORY_LABEL[value],
+}))
 const URGENCIES: { value: Urgency; label: string }[] = [
   { value: 'baja', label: 'Baja' },
   { value: 'media', label: 'Media' },
@@ -153,9 +150,10 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
             <legend>¿Qué es?</legend>
             <div className="chips">
               {CATEGORIES.map((c) => (
-                <label key={c.value} className="chip">
+                <label key={c.value} className="chip chip--icon">
                   <input type="radio" name="category" value={c.value}
                     checked={category === c.value} onChange={() => setCategory(c.value)} />
+                  <img src={categoryIcon(c.value)} alt="" width="26" height="26" />
                   {c.label}
                 </label>
               ))}

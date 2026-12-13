@@ -8,7 +8,7 @@ const schema = a.schema({
       photoKey: a.string().required(),
       lat: a.float().required(),
       lng: a.float().required(),
-      category: a.enum(['bache', 'basura', 'luminaria', 'agua', 'arbol', 'otro']),
+      category: a.enum(['bache', 'basura', 'luminaria', 'agua', 'inundada', 'arbol', 'otro']),
       urgency: a.enum(['baja', 'media', 'alta']),
       description: a.string(),
       status: a.enum(['abierto', 'en_proceso', 'resuelto']),
