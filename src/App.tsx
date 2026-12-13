@@ -42,7 +42,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">Pozo</span>
+        <span className="brand"><img src="/logo-cono.svg" alt="" width="24" height="29" />pozo</span>
         <span className="topbar__note">Reportes anónimos</span>
       </header>
 

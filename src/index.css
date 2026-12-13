@@ -26,8 +26,7 @@ body { margin: 0; min-height: 100dvh; }
   padding: max(12px, env(safe-area-inset-top)) 16px 12px;
   background: linear-gradient(var(--bg) 60%, transparent);
 }
-.brand { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; }
-.brand::after { content: '.'; color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.04em; line-height: 1; }
 .link { background: none; border: 0; color: var(--muted); font: inherit; padding: 8px; cursor: pointer; }
 
 .app .map { position: absolute; inset: 0; }
