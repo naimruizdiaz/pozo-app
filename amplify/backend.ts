@@ -9,12 +9,27 @@ import {
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
+import { analizarFoto } from './functions/analizar-foto/resource';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 
 const backend = defineBackend({
   auth,
   data,
   storage,
+  analizarFoto,
 });
+
+// Lambda de análisis: lee la foto del bucket, usa Rekognition y (si hay cuota) Bedrock
+const analizar = backend.analizarFoto.resources.lambda;
+const fotos = backend.storage.resources.bucket;
+backend.analizarFoto.addEnvironment('FOTOS_BUCKET', fotos.bucketName);
+fotos.grantRead(analizar);
+analizar.addToRolePolicy(
+  new PolicyStatement({ actions: ['rekognition:DetectLabels', 'rekognition:DetectFaces'], resources: ['*'] }),
+);
+analizar.addToRolePolicy(
+  new PolicyStatement({ actions: ['bedrock:InvokeModel'], resources: ['*'] }),
+);
 
 // Amazon Location Service: clave de solo lectura para el mapa y la dirección del reporte
 const geoStack = backend.createStack('geo');

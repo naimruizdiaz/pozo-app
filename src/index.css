@@ -59,3 +59,32 @@ body { margin: 0; min-height: 100dvh; }
 [data-amplify-authenticator] { min-height: 100dvh; }
 .pin span { display: block; transform: rotate(45deg); }
 .maplibregl-ctrl-top-right { top: 56px; }
+
+.sheet--tall { max-height: 92dvh; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.sheet__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+.photo--empty {
+  display: grid; place-content: center; gap: 8px; text-align: center;
+  border: 2px dashed #d6d2c8; background: var(--bg); color: var(--ink);
+  font: 600 1.05rem/1.3 inherit; cursor: pointer;
+}
+.photo__icon { font-size: 2.5rem; }
+.status { margin: 12px 0 0; color: var(--muted); }
+.status--error { color: #c62828; }
+.review { display: grid; gap: 16px; margin-top: 16px; }
+.review fieldset { border: 0; padding: 0; margin: 0; }
+.review legend { font-weight: 700; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  position: relative; padding: 10px 14px; border-radius: 999px; border: 1.5px solid #d6d2c8;
+  background: #fff; cursor: pointer; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center;
+}
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip:has(input:checked) { border-color: var(--accent); background: #fff1eb; color: #b8400f; }
+.chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.field { display: grid; gap: 6px; font-weight: 700; }
+.field textarea {
+  font: 400 1rem/1.4 inherit; padding: 12px; border-radius: 10px; border: 1.5px solid #d6d2c8; resize: vertical;
+}
+.cta--inline { position: static; width: 100%; box-shadow: none; }
+.ai-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1eb; color: #8a3410; font-size: .95rem; }

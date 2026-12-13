@@ -3,6 +3,7 @@ import { Authenticator } from '@aws-amplify/ui-react'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../amplify/data/resource'
 import MapView from './components/MapView'
+import ReportFlow from './components/ReportFlow'
 
 const client = generateClient<Schema>()
 type Report = Schema['Report']['type']
@@ -10,6 +11,7 @@ type Report = Schema['Report']['type']
 function Home({ signOut }: { signOut?: () => void }) {
   const [reports, setReports] = useState<Report[]>([])
   const [selected, setSelected] = useState<Report | null>(null)
+  const [reporting, setReporting] = useState(false)
 
   useEffect(() => {
     const sub = client.models.Report.observeQuery().subscribe({
@@ -36,9 +38,13 @@ function Home({ signOut }: { signOut?: () => void }) {
         </div>
       )}
 
-      <button className="cta" onClick={() => alert('Próximo paso: cámara + GPS')}>
-        Reportar un problema
-      </button>
+      {reporting ? (
+        <ReportFlow onDone={() => setReporting(false)} />
+      ) : (
+        <button className="cta" onClick={() => { setSelected(null); setReporting(true) }}>
+          Reportar un problema
+        </button>
+      )}
     </div>
   )
 }

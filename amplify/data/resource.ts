@@ -1,4 +1,5 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { analizarFoto } from '../functions/analizar-foto/resource';
 
 const schema = a.schema({
   Report: a
@@ -16,6 +17,23 @@ const schema = a.schema({
       allow.authenticated().to(['read']),
       allow.owner(),
     ]),
+
+  Analysis: a.customType({
+    category: a.string().required(),
+    urgency: a.string().required(),
+    description: a.string().required(),
+    labels: a.string().array().required(),
+    faces: a.integer().required(),
+    source: a.string().required(),
+  }),
+
+  // La foto ya está en S3: Rekognition + Bedrock proponen categoría, urgencia y descripción
+  analyzePhoto: a
+    .query()
+    .arguments({ photoKey: a.string().required() })
+    .returns(a.ref('Analysis'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(analizarFoto)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

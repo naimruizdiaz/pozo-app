@@ -29,3 +29,6 @@ node_modules
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+.amplify-app-id
+deploy.zip
+.amplify-outputs-*.json
