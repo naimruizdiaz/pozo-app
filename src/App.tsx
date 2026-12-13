@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Authenticator } from '@aws-amplify/ui-react'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../amplify/data/resource'
 import MapView from './components/MapView'
@@ -8,7 +7,7 @@ import ReportFlow from './components/ReportFlow'
 const client = generateClient<Schema>()
 type Report = Schema['Report']['type']
 
-function Home({ signOut }: { signOut?: () => void }) {
+export default function App() {
   const [reports, setReports] = useState<Report[]>([])
   const [selected, setSelected] = useState<Report | null>(null)
   const [reporting, setReporting] = useState(false)
@@ -25,7 +24,7 @@ function Home({ signOut }: { signOut?: () => void }) {
     <div className="app">
       <header className="topbar">
         <span className="brand">Pozo</span>
-        <button className="link" onClick={signOut}>Salir</button>
+        <span className="topbar__note">Reportes anónimos</span>
       </header>
 
       <MapView reports={reports} onSelect={setSelected} />
@@ -49,10 +48,3 @@ function Home({ signOut }: { signOut?: () => void }) {
   )
 }
 
-export default function App() {
-  return (
-    <Authenticator>
-      {({ signOut }) => <Home signOut={signOut} />}
-    </Authenticator>
-  )
-}

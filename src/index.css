@@ -58,7 +58,7 @@ body { margin: 0; min-height: 100dvh; }
 
 [data-amplify-authenticator] { min-height: 100dvh; }
 .pin span { display: block; transform: rotate(45deg); }
-.maplibregl-ctrl-top-right { top: 56px; }
+.app .maplibregl-ctrl-top-right { top: 56px; }
 
 .sheet--tall { max-height: 92dvh; overflow-y: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 .sheet__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -88,3 +88,5 @@ body { margin: 0; min-height: 100dvh; }
 }
 .cta--inline { position: static; width: 100%; box-shadow: none; }
 .ai-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1eb; color: #8a3410; font-size: .95rem; }
+
+.topbar__note { font-size: 0.8rem; color: var(--muted, #666); }

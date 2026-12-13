@@ -52,7 +52,7 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
       setStep({ name: 'working', label: 'Subiendo la foto…' })
       const id = crypto.randomUUID()
       const result = await uploadData({
-        path: ({ identityId }) => `reportes/${identityId}/${id}.jpg`,
+        path: `reportes/${id}.jpg`,
         data: blob,
         options: { contentType: 'image/jpeg' },
       }).result

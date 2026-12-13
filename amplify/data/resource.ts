@@ -14,8 +14,9 @@ const schema = a.schema({
       supports: a.integer().default(0),
     })
     .authorization((allow) => [
-      allow.authenticated().to(['read']),
-      allow.owner(),
+      // Anónimo: cualquiera ve y reporta, sin cuenta ni datos de quién reportó
+      allow.guest().to(['read', 'create']),
+      allow.authenticated().to(['read', 'create']),
     ]),
 
   Analysis: a.customType({
@@ -32,7 +33,7 @@ const schema = a.schema({
     .query()
     .arguments({ photoKey: a.string().required() })
     .returns(a.ref('Analysis'))
-    .authorization((allow) => [allow.authenticated()])
+    .authorization((allow) => [allow.guest(), allow.authenticated()])
     .handler(a.handler.function(analizarFoto)),
 });
 
@@ -41,6 +42,6 @@ export type Schema = ClientSchema<typeof schema>;
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'userPool',
+    defaultAuthorizationMode: 'identityPool',
   },
 });

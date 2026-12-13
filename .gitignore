@@ -32,3 +32,4 @@ amplifyconfiguration*
 .amplify-app-id
 deploy.zip
 .amplify-outputs-*.json
+public/vendor/
