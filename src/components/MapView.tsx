@@ -77,9 +77,11 @@ export default function MapView({
       const badge = document.createElement('span')
       badge.className = 'pin__days'
       badge.textContent = r.status === 'resuelto' ? '✓' : String(daysOpen(r.createdAt))
-      el.append(icon, badge)
+      const drop = document.createElement('span')
+      drop.className = 'pin__drop'
+      el.append(drop, icon, badge)
       el.addEventListener('click', () => onSelect(r))
-      return new maplibregl.Marker({ element: el }).setLngLat([r.lng, r.lat]).addTo(m)
+      return new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([r.lng, r.lat]).addTo(m)
     })
   }, [reports, onSelect])
 
