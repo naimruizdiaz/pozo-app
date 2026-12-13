@@ -13,6 +13,7 @@ const schema = a.schema({
       description: a.string(),
       status: a.enum(['abierto', 'en_proceso', 'resuelto']),
       supports: a.integer().default(0),
+      address: a.string(),
     })
     .authorization((allow) => [
       // Anónimo: cualquiera ve y reporta, sin cuenta ni datos de quién reportó
@@ -26,6 +27,7 @@ const schema = a.schema({
     description: a.string().required(),
     labels: a.string().array().required(),
     faces: a.integer().required(),
+    blurred: a.boolean().required(),
     source: a.string().required(),
   }),
 

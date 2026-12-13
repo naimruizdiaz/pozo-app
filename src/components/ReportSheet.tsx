@@ -44,11 +44,12 @@ export default function ReportSheet({
 
   async function share() {
     const url = `${location.origin}/?r=${report.id}`
+    const where = report.address ? ` en ${report.address.split(',')[0]}` : ' en San Martín'
     const text = status === 'resuelto'
-      ? `${name} en San Martín: ya está resuelto. Lo seguimos en Pozo.`
+      ? `${name}${where}: ya está resuelto. Lo seguimos en Pozo.`
       : days === 0
-        ? `Reporté un problema en San Martín (${name.toLowerCase()}). Si a vos también te pasa, sumate en Pozo.`
-        : `Este problema en San Martín (${name.toLowerCase()}) lleva ${days} ${days === 1 ? 'día' : 'días'} sin arreglar. Si a vos también te pasa, sumate en Pozo.`
+        ? `Reporté un problema${where} (${name.toLowerCase()}). Si a vos también te pasa, sumate en Pozo.`
+        : `Este problema${where} (${name.toLowerCase()}) lleva ${days} ${days === 1 ? 'día' : 'días'} sin arreglar. Si a vos también te pasa, sumate en Pozo.`
     if (navigator.share) {
       try { await navigator.share({ title: 'Pozo', text, url }) } catch { /* el vecino cerró el menú */ }
       return
@@ -106,6 +107,7 @@ export default function ReportSheet({
         )}
       </p>
       <h2 className="report__title">{name}</h2>
+      {report.address && <p className="report__address">{report.address}</p>}
       <p className="report__meta">
         Reportado el {reportedOn(report.createdAt)}
         {report.urgency && <> · <span className={`urg urg--${report.urgency}`}>{URGENCY[report.urgency]}</span></>}

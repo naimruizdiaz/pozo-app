@@ -1,6 +1,7 @@
 import { RekognitionClient, DetectLabelsCommand, DetectFacesCommand } from '@aws-sdk/client-rekognition';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { blurFaces } from './blur';
 
 const rekognition = new RekognitionClient({});
 const bedrock = new BedrockRuntimeClient({});
@@ -15,6 +16,7 @@ type Analysis = {
   description: string;
   labels: string[];
   faces: number;
+  blurred: boolean;
   source: 'bedrock' | 'rekognition';
 };
 
@@ -87,15 +89,30 @@ export const handler = async (event: { arguments: { photoKey: string } }): Promi
     rekognition.send(new DetectFacesCommand({ Image: { S3Object } })),
   ]);
   const labels = (labelsRes.Labels ?? []).map((l) => l.Name!).filter(Boolean);
-  const faces = facesRes.FaceDetails?.length ?? 0;
+  const boxes = (facesRes.FaceDetails ?? []).filter((f) => (f.Confidence ?? 0) >= 70).map((f) => f.BoundingBox ?? {});
+  const faces = boxes.length;
+
+  const obj = await s3.send(new GetObjectCommand({ Bucket, Key: photoKey }));
+  let image = await obj.Body!.transformToByteArray();
+
+  // Privacidad de terceros: si hay caras, se tapan y se pisa la foto en S3 (el original no queda guardado)
+  let blurred = false;
+  if (faces > 0) {
+    try {
+      const safe = await blurFaces(image, boxes);
+      await s3.send(new PutObjectCommand({ Bucket, Key: photoKey, Body: safe, ContentType: 'image/jpeg' }));
+      image = new Uint8Array(safe);
+      blurred = true;
+    } catch (e) {
+      console.error('No se pudieron difuminar las caras', e);
+    }
+  }
 
   try {
-    const obj = await s3.send(new GetObjectCommand({ Bucket, Key: photoKey }));
-    const image = await obj.Body!.transformToByteArray();
-    return { ...(await byBedrock(image, labels)), labels, faces, source: 'bedrock' };
+    return { ...(await byBedrock(image, labels)), labels, faces, blurred, source: 'bedrock' };
   } catch (e) {
     // Sin cuota de Bedrock (o si falla), las reglas sobre las etiquetas de Rekognition alcanzan para proponer algo
     console.warn('Bedrock no disponible, uso reglas', e instanceof Error ? e.message : e);
-    return { ...byRules(labels), labels, faces, source: 'rekognition' };
+    return { ...byRules(labels), labels, faces, blurred, source: 'rekognition' };
   }
 };

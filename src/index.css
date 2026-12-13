@@ -134,3 +134,8 @@ body { margin: 0; min-height: 100dvh; }
   width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: var(--radius);
   background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline;
 }
+
+/* Dirección (Amazon Location) */
+.report__address { margin: 0 0 4px; font-size: .95rem; color: var(--ink); }
+.report__address::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.review__address { margin: 0; color: var(--ink); font-size: .95rem; }

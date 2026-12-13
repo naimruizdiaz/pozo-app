@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { uploadData } from 'aws-amplify/storage'
+import { getUrl, uploadData } from 'aws-amplify/storage'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
 import { compressPhoto, getPosition } from '../lib/photo'
+import { reverseGeocode } from '../lib/address'
 
 const client = generateClient<Schema>()
 
@@ -40,6 +41,8 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
   const [description, setDescription] = useState('')
   const [aiFilled, setAiFilled] = useState(false)
   const [faces, setFaces] = useState(0)
+  const [blurred, setBlurred] = useState(false)
+  const [address, setAddress] = useState<string | null>(null)
 
   async function handleFile(file?: File) {
     if (!file) return
@@ -48,6 +51,7 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
       setStep({ name: 'working', label: 'Buscando tu ubicación…' })
       const [position, blob] = await Promise.all([getPosition(), compressPhoto(file)])
       setPos(position)
+      const addressPromise = reverseGeocode(position.lat, position.lng)
 
       setStep({ name: 'working', label: 'Subiendo la foto…' })
       const id = crypto.randomUUID()
@@ -66,7 +70,13 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
         setDescription(ai.description)
         setFaces(ai.faces)
         setAiFilled(true)
+        if (ai.blurred) {
+          setBlurred(true)
+          const { url } = await getUrl({ path: result.path })
+          setPreview(url.toString())
+        }
       }
+      setAddress(await addressPromise)
       setStep({ name: 'review' })
     } catch (e) {
       setStep({ name: 'error', message: e instanceof Error ? e.message : 'Algo salió mal' })
@@ -85,6 +95,7 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
       description: description.trim() || null,
       status: 'abierto',
       supports: 0,
+      address,
     })
     if (errors?.length) return setStep({ name: 'error', message: 'No se pudo guardar. Probá de nuevo.' })
     onDone()
@@ -128,8 +139,15 @@ export default function ReportFlow({ onDone }: { onDone: () => void }) {
           {aiFilled && (
             <p className="ai-note">Lo completamos a partir de la foto. Revisalo y corregí lo que haga falta.</p>
           )}
+          {address && (
+            <p className="review__address"><span aria-hidden="true">📍</span> {address}</p>
+          )}
           {faces > 0 && (
-            <p className="ai-note">Detectamos {faces === 1 ? 'una cara' : `${faces} caras`} en la foto.</p>
+            <p className="ai-note">
+              {blurred
+                ? `Difuminamos ${faces === 1 ? 'una cara' : `${faces} caras`} para cuidar la privacidad.`
+                : `Detectamos ${faces === 1 ? 'una cara' : `${faces} caras`} en la foto.`}
+            </p>
           )}
           <fieldset>
             <legend>¿Qué es?</legend>

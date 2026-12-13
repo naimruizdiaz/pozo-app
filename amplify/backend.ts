@@ -25,7 +25,7 @@ const backend = defineBackend({
 const analizar = backend.analizarFoto.resources.lambda;
 const fotos = backend.storage.resources.bucket;
 backend.analizarFoto.addEnvironment('FOTOS_BUCKET', fotos.bucketName);
-fotos.grantRead(analizar);
+fotos.grantReadWrite(analizar);
 
 // El apoyo solo puede actualizar la tabla de reportes
 const reportTable = backend.data.resources.tables['Report'];
