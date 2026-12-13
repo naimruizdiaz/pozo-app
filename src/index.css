@@ -139,3 +139,12 @@ body { margin: 0; min-height: 100dvh; }
 .report__address { margin: 0 0 4px; font-size: .95rem; color: var(--ink); }
 .report__address::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
 .review__address { margin: 0; color: var(--ink); font-size: .95rem; }
+
+/* Cambiar entre mapa de calles y satélite */
+.map-toggle {
+  position: absolute; z-index: 2; top: 146px; right: 10px;
+  min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px;
+  background: #fff; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / .1);
+}
+.map-toggle[aria-pressed="true"] { background: var(--accent); color: #fff; }

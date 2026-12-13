@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import outputs from '../../amplify_outputs.json'
@@ -8,9 +8,12 @@ import { daysOpen, tier, TIER_COLOR } from '../lib/semaforo'
 type Report = Schema['Report']['type']
 
 const custom = (outputs as { custom?: { mapRegion?: string; mapApiKey?: string } }).custom
-const STYLE_URL = custom?.mapApiKey
-  ? `https://maps.geo.${custom.mapRegion}.amazonaws.com/v2/styles/Standard/descriptor?key=${custom.mapApiKey}&color-scheme=Light`
-  : null
+// Standard = mapa de calles; Hybrid = foto satelital con los nombres de las calles encima
+const styleUrl = (style: 'Standard' | 'Hybrid') =>
+  custom?.mapApiKey
+    ? `https://maps.geo.${custom.mapRegion}.amazonaws.com/v2/styles/${style}/descriptor?key=${custom.mapApiKey}${style === 'Standard' ? '&color-scheme=Light' : ''}`
+    : null
+const STYLE_URL = styleUrl('Standard')
 
 // General José de San Martín, Chaco: centro por defecto hasta tener la ubicación del vecino
 const DEFAULT_CENTER: [number, number] = [-59.342, -26.5364]
@@ -26,6 +29,13 @@ export default function MapView({
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const markers = useRef<maplibregl.Marker[]>([])
+  const [satellite, setSatellite] = useState(false)
+
+  function toggleSatellite() {
+    const next = !satellite
+    setSatellite(next)
+    map.current?.setStyle(styleUrl(next ? 'Hybrid' : 'Standard')!)
+  }
 
   useEffect(() => {
     if (!container.current || !STYLE_URL) return
@@ -69,5 +79,12 @@ export default function MapView({
   }, [reports, onSelect])
 
   if (!STYLE_URL) return <div className="map map--empty">Falta la clave del mapa</div>
-  return <div ref={container} className="map" />
+  return (
+    <>
+      <div ref={container} className="map" />
+      <button className="map-toggle" onClick={toggleSatellite} aria-pressed={satellite}>
+        {satellite ? 'Mapa' : 'Satélite'}
+      </button>
+    </>
+  )
 }
