@@ -2,7 +2,7 @@
   --bg: #f7f5f0;
   --ink: #1b1b1b;
   --muted: #5f5f5f;
-  --accent: #ff5a1f;
+  --accent: #2453c7;
   --accent-ink: #ffffff;
   --radius: 14px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -12,9 +12,9 @@
 
   /* Login de Amplify con la marca de Pozo */
   --amplify-colors-brand-primary-80: var(--accent);
-  --amplify-colors-brand-primary-90: #e64a12;
-  --amplify-colors-brand-primary-100: #cc410f;
-  --amplify-colors-brand-primary-10: #fff1eb;
+  --amplify-colors-brand-primary-90: #1d45a8;
+  --amplify-colors-brand-primary-100: #18398b;
+  --amplify-colors-brand-primary-10: #eaf0fc;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; }
@@ -80,14 +80,14 @@ body { margin: 0; min-height: 100dvh; }
   background: #fff; cursor: pointer; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center;
 }
 .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.chip:has(input:checked) { border-color: var(--accent); background: #fff1eb; color: #b8400f; }
+.chip:has(input:checked) { border-color: var(--accent); background: #eaf0fc; color: #1d45a8; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .field { display: grid; gap: 6px; font-weight: 700; }
 .field textarea {
   font: 400 1rem/1.4 inherit; padding: 12px; border-radius: 10px; border: 1.5px solid #d6d2c8; resize: vertical;
 }
 .cta--inline { position: static; width: 100%; box-shadow: none; }
-.ai-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1eb; color: #8a3410; font-size: .95rem; }
+.ai-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #eaf0fc; color: #18398b; font-size: .95rem; }
 
 .topbar__note { font-size: 0.8rem; color: var(--muted, #666); }
 
