@@ -11,8 +11,8 @@ const STYLE_URL = custom?.mapApiKey
   ? `https://maps.geo.${custom.mapRegion}.amazonaws.com/v2/styles/Standard/descriptor?key=${custom.mapApiKey}&color-scheme=Light`
   : null
 
-// Resistencia, Chaco: centro por defecto hasta tener la ubicación del vecino
-const DEFAULT_CENTER: [number, number] = [-58.9867, -27.4514]
+// General José de San Martín, Chaco: centro por defecto hasta tener la ubicación del vecino
+const DEFAULT_CENTER: [number, number] = [-59.342, -26.5364]
 
 export const STATUS_COLOR: Record<string, string> = {
   abierto: '#E5484D',
@@ -41,7 +41,7 @@ export default function MapView({
       container: container.current,
       style: STYLE_URL,
       center: DEFAULT_CENTER,
-      zoom: 13,
+      zoom: 14,
       attributionControl: { compact: true },
     })
     const geo = new maplibregl.GeolocateControl({
