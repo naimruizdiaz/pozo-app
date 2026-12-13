@@ -3,6 +3,7 @@ import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import outputs from '../../amplify_outputs.json'
 import type { Schema } from '../../amplify/data/resource'
+import { daysOpen, tier, TIER_COLOR } from '../lib/semaforo'
 
 type Report = Schema['Report']['type']
 
@@ -14,15 +15,6 @@ const STYLE_URL = custom?.mapApiKey
 // General José de San Martín, Chaco: centro por defecto hasta tener la ubicación del vecino
 const DEFAULT_CENTER: [number, number] = [-59.342, -26.5364]
 
-export const STATUS_COLOR: Record<string, string> = {
-  abierto: '#E5484D',
-  en_proceso: '#F5A524',
-  resuelto: '#30A46C',
-}
-
-function daysOpen(createdAt: string) {
-  return Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 86_400_000))
-}
 
 export default function MapView({
   reports,
@@ -62,8 +54,12 @@ export default function MapView({
     markers.current = reports.map((r) => {
       const el = document.createElement('button')
       el.className = 'pin'
-      el.style.setProperty('--pin', STATUS_COLOR[r.status ?? 'abierto'])
-      el.setAttribute('aria-label', `${r.category ?? 'Reporte'}, ${daysOpen(r.createdAt)} días abierto`)
+      const c = TIER_COLOR[tier(r)]
+      el.style.setProperty('--pin', c.bg)
+      el.style.color = c.fg
+      el.setAttribute('aria-label', r.status === 'resuelto'
+        ? `${r.category ?? 'Reporte'}, resuelto`
+        : `${r.category ?? 'Reporte'}, ${daysOpen(r.createdAt)} días sin arreglar`)
       const label = document.createElement('span')
       label.textContent = r.status === 'resuelto' ? '✓' : String(daysOpen(r.createdAt))
       el.appendChild(label)

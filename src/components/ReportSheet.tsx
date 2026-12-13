@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getUrl } from 'aws-amplify/storage'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
-import { STATUS_COLOR } from './MapView'
+import { daysOpen, tier, TIER_COLOR } from '../lib/semaforo'
 
 type Report = Schema['Report']['type']
 const client = generateClient<Schema>()
@@ -18,11 +18,8 @@ const STATUS: Record<string, string> = { abierto: 'Abierto', en_proceso: 'En pro
 const SUPPORTED_KEY = 'pozo-apoyos'
 const supportedIds = (): string[] => JSON.parse(localStorage.getItem(SUPPORTED_KEY) ?? '[]')
 
-function since(createdAt: string) {
-  const days = Math.floor((Date.now() - new Date(createdAt).getTime()) / 86_400_000)
-  if (days <= 0) return 'Reportado hoy'
-  if (days === 1) return 'Reportado ayer'
-  return `Reportado hace ${days} días`
+function reportedOn(createdAt: string) {
+  return new Date(createdAt).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })
 }
 
 export default function ReportSheet({
@@ -41,6 +38,23 @@ export default function ReportSheet({
   const supported = supportedIds().includes(report.id)
   const status = report.status ?? 'abierto'
   const supports = report.supports ?? 0
+  const days = daysOpen(report.createdAt)
+  const color = TIER_COLOR[tier(report)]
+  const name = CATEGORY[report.category ?? 'otro']
+
+  async function share() {
+    const url = `${location.origin}/?r=${report.id}`
+    const text = status === 'resuelto'
+      ? `${name} en San Martín: ya está resuelto. Lo seguimos en Pozo.`
+      : days === 0
+        ? `Reporté un problema en San Martín (${name.toLowerCase()}). Si a vos también te pasa, sumate en Pozo.`
+        : `Este problema en San Martín (${name.toLowerCase()}) lleva ${days} ${days === 1 ? 'día' : 'días'} sin arreglar. Si a vos también te pasa, sumate en Pozo.`
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Pozo', text, url }) } catch { /* el vecino cerró el menú */ }
+      return
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener')
+  }
 
   useEffect(() => {
     let alive = true
@@ -68,7 +82,7 @@ export default function ReportSheet({
   return (
     <div className="sheet sheet--tall report" role="dialog" aria-label={CATEGORY[report.category ?? 'otro']}>
       <div className="sheet__head">
-        <span className="badge" style={{ '--badge': STATUS_COLOR[status] } as React.CSSProperties}>
+        <span className="badge" style={{ '--badge': color.bg } as React.CSSProperties}>
           {STATUS[status]}
         </span>
         <button className="link" onClick={onClose} aria-label="Cerrar ficha">Cerrar</button>
@@ -82,9 +96,18 @@ export default function ReportSheet({
         <div className="photo photo--loading" aria-label="Cargando foto" />
       )}
 
-      <h2 className="report__title">{CATEGORY[report.category ?? 'otro']}</h2>
+      <p className="days" style={{ '--days': tier(report) === 'amarillo' ? '#8A6100' : color.bg } as React.CSSProperties}>
+        {status === 'resuelto' ? (
+          <strong>Resuelto</strong>
+        ) : days === 0 ? (
+          <>Reportado hoy: <strong>empieza a correr el contador</strong></>
+        ) : (
+          <>Lleva <strong>{days} {days === 1 ? 'día' : 'días'}</strong> sin arreglar</>
+        )}
+      </p>
+      <h2 className="report__title">{name}</h2>
       <p className="report__meta">
-        {since(report.createdAt)}
+        Reportado el {reportedOn(report.createdAt)}
         {report.urgency && <> · <span className={`urg urg--${report.urgency}`}>{URGENCY[report.urgency]}</span></>}
       </p>
       {report.description && <p className="report__desc">{report.description}</p>}
@@ -103,6 +126,9 @@ export default function ReportSheet({
           </button>
         )}
         {error && <p className="error" role="alert">{error}</p>}
+        <button className="btn-share" onClick={share}>
+          Compartir
+        </button>
       </div>
     </div>
   )
