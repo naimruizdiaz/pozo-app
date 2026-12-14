@@ -30,6 +30,14 @@ const RULES: { category: Category; words: string[] }[] = [
   { category: 'arbol', words: ['tree', 'branch', 'tree trunk', 'log', 'plant'] },
 ];
 
+// Etiquetas que deciden solas, antes de contar coincidencias
+// (una calle inundada también trae "Road" y "Tarmac", y empataba con bache)
+const STRONG: { category: Category; words: string[] }[] = [
+  { category: 'inundada', words: ['flood'] },
+  { category: 'bache', words: ['pothole'] },
+  { category: 'agua', words: ['leak', 'hydrant'] },
+];
+
 const DESCRIPTIONS: Record<Category, string> = {
   bache: 'Bache en la calzada. Puede dañar vehículos y causar caídas.',
   basura: 'Basura acumulada en la vía pública.',
@@ -46,6 +54,10 @@ const URGENCY_BY_CATEGORY: Record<Category, Urgency> = {
 
 function byRules(labels: string[]): Pick<Analysis, 'category' | 'urgency' | 'description'> {
   const lower = labels.map((l) => l.toLowerCase());
+  const strong = STRONG.find((r) => lower.some((l) => r.words.some((w) => l.includes(w))));
+  if (strong) {
+    return { category: strong.category, urgency: URGENCY_BY_CATEGORY[strong.category], description: DESCRIPTIONS[strong.category] };
+  }
   let best: { category: Category; score: number } = { category: 'otro', score: 0 };
   for (const rule of RULES) {
     const score = lower.filter((l) => rule.words.some((w) => l.includes(w))).length;
