@@ -14,6 +14,7 @@ En una ciudad chica los reclamos por baches, basura, luces quemadas o pérdidas 
 ## Qué hace
 
 - **Reportar en segundos y sin cuenta.** Sacás la foto, la app toma el GPS, la IA completa categoría, urgencia y descripción, y vos confirmás. No se guarda nada de quién reporta.
+- **Siete categorías con ícono propio.** Bache, basura, luz quemada, pérdida de agua, calle inundada, árbol caído y otro.
 - **Privacidad de terceros.** Amazon Rekognition detecta las caras y la foto se guarda ya difuminada: el original no queda en ningún lado.
 - **Dirección automática.** Amazon Location traduce el GPS a calle y altura.
 - **Mapa con semáforo de días.** Verde hasta 14 días, amarillo de 15 a 30, rojo con más de 30 y gris cuando se resolvió. Arriba, cuántos problemas hay abiertos y el promedio de días sin arreglar. Se puede pasar a vista satelital.
@@ -83,7 +84,6 @@ El proyecto se trabajó con specs al estilo de Kiro: `.kiro/steering` (producto 
 ## Próximos pasos
 
 - Aviso de duplicados cercanos ("¿Es este?") antes de crear un reporte.
-- Categoría para calles que se inundan cuando llueve.
 - Marcar como resuelto con foto del antes y el después.
 - Derivar cada reporte al organismo que corresponde (municipio o empresa de agua).
 - Límite de reportes por dispositivo para frenar el spam.

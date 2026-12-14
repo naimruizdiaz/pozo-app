@@ -13,6 +13,6 @@
 - [x] 11. Dirección automática con Amazon Location
 - [x] 12. Vista satelital
 - [x] 13. Alarmas CloudWatch + SNS y dashboard
-- [ ] 14. Categoría para calles que se inundan cuando llueve
+- [x] 14. Categoría para calles que se inundan cuando llueve
 - [ ] 15. Aviso de duplicados cercanos
 - [ ] 16. README, diagrama de arquitectura y video
